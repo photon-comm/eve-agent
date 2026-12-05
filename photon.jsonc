@@ -4,7 +4,7 @@
   "compatibilityDate": "2026-10-13",
 
   "name": "eve-agent",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "title": "Vercel Eve Agent",
   "description": "An assistant people message on iMessage, WhatsApp, Telegram, SMS and email, built on eve, Vercel's agent framework.",
   "icon": "./icon.svg",
@@ -39,8 +39,29 @@
     "PHOTON_ALLOWED_USERS": "photon.owner.phones",
   },
 
-  // The model runs through Vercel AI Gateway on the person's own Vercel account,
-  // so there is nothing for them to fill in.
+  // The model runs through Vercel AI Gateway on the person's own Vercel account
+  // by default; setting OPENROUTER_API_KEY routes model calls through OpenRouter
+  // instead, to OPENROUTER_MODEL or the Auto Router.
+  "vars": {
+    "OPENROUTER_API_KEY": {
+      "type": "secret",
+      "title": "OpenRouter API key",
+      "description": "Optional. Routes model calls through OpenRouter instead of Vercel AI Gateway.",
+      "required": false,
+      "link": "https://openrouter.ai/settings/keys",
+      "placeholder": "sk-or-v1-…",
+      "pattern": "^sk-or-",
+    },
+    "OPENROUTER_MODEL": {
+      "type": "string",
+      "title": "OpenRouter model",
+      "description": "Optional. The OpenRouter model to use with your OpenRouter API key. Empty means openrouter/auto, which picks a model for each request.",
+      "required": false,
+      "advanced": true,
+      "link": "https://openrouter.ai/models",
+      "placeholder": "openrouter/auto",
+    },
+  },
 
   "hosts": {
     "vercel": { "environments": ["production"] },

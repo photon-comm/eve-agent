@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@chat-adapter/state-memory": "4.44.0",
+    "@openrouter/ai-sdk-provider": "^3.1.0",
     "@photon-ai/chat-adapter": "0.2.0",
     "ai": "^7.0.128",
     "chat": "4.44.0",
