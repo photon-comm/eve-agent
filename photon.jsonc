@@ -46,7 +46,7 @@
     "OPENROUTER_API_KEY": {
       "type": "secret",
       "title": "OpenRouter API key",
-      "description": "Optional. Routes model calls through OpenRouter instead of Vercel AI Gateway.",
+      "description": "Routes model calls through OpenRouter instead of Vercel AI Gateway. Optional on Vercel; needed on Railway, which can't sign in to AI Gateway on its own.",
       "required": false,
       "link": "https://openrouter.ai/settings/keys",
       "placeholder": "sk-or-v1-…",
@@ -65,6 +65,11 @@
 
   "hosts": {
     "vercel": { "environments": ["production"] },
+    // Railway builds the Dockerfile; eve keeps its workflow state on the volume.
+    "railway": {
+      "build": { "type": "dockerfile" },
+      "volumes": [{ "mountPath": "/app/.eve/.workflow-data" }],
+    },
   },
   "selfRun": { "guide": "./README.md#deploy-by-hand", "envFile": ".env" },
 }

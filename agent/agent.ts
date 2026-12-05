@@ -62,6 +62,12 @@ export default defineAgent({
       "step.started": async () => {
         const apiKey = process.env.OPENROUTER_API_KEY?.trim();
         if (!apiKey) {
+          // Only a Vercel deployment signs in to AI Gateway on its own.
+          if (process.env.RAILWAY_PROJECT_ID && !process.env.AI_GATEWAY_API_KEY?.trim()) {
+            throw new Error(
+              "Set OPENROUTER_API_KEY or AI_GATEWAY_API_KEY: on Railway, the agent can't sign in to AI Gateway on its own.",
+            );
+          }
           return {
             model: GATEWAY_MODEL,
             modelContextWindowTokens: GATEWAY_CONTEXT_WINDOW_TOKENS,

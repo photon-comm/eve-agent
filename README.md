@@ -71,7 +71,7 @@ If `OPENROUTER_API_KEY` is set, `agent/agent.ts` routes model calls through [Ope
 | `PHOTON_API_URL`          | No                     | The Photon API the agent calls. Unset means `https://api.photon.codes`.                                  | Leave it unset. Photon sets it when it deploys the agent for you.                                    |
 | `PHOTON_ALLOWED_USERS`    | No                     | Comma-separated handles the agent answers, like phone numbers (E.164) or emails. Empty means everyone.   | The handles you message the agent from.                                                              |
 | `AI_GATEWAY_API_KEY`      | No                     | AI Gateway key. Not needed on Vercel, where the deployment uses OIDC. Needed on other hosts.             | Vercel dashboard, **AI Gateway**, **API Keys**.                                                      |
-| `OPENROUTER_API_KEY`      | No                     | OpenRouter API key. When set, routes model calls through OpenRouter instead of Vercel AI Gateway.        | [OpenRouter Keys](https://openrouter.ai/settings/keys).                                              |
+| `OPENROUTER_API_KEY`      | On Railway, or `AI_GATEWAY_API_KEY` | OpenRouter API key. When set, routes model calls through OpenRouter instead of Vercel AI Gateway.        | [OpenRouter Keys](https://openrouter.ai/settings/keys).                                              |
 | `OPENROUTER_MODEL`        | No                     | The OpenRouter model to use with `OPENROUTER_API_KEY`. Unset means `openrouter/auto`.                    | A model ID from [OpenRouter Models](https://openrouter.ai/models), like `anthropic/claude-sonnet-4.5`. |
 
 `.env.example` lists the same variables for local runs.
@@ -84,13 +84,14 @@ agent/
   instructions.md            personality and reply style
   channels/photon.ts         Photon channel and the allowlist
   tools/get_current_time.ts  example tool: current date and time in any time zone
+Dockerfile                   how Railway builds and starts the agent
 ```
 
 eve also gives the agent its [default tools](https://eve.dev/docs/concepts/built-in-tools), such as web search and web fetch. Edit `agent/instructions.md` to change how it talks, and add tools under `agent/tools/`.
 
 ## photon.jsonc
 
-`photon.jsonc` tells Photon what this template needs, so the Photon dashboard can set it up automatically. It names the channels the agent talks on, says Photon delivers messages as webhooks to `/eve/v1/photon` signed with Standard Webhooks, the way the adapter checks them, lists the five Photon bindings written into your Vercel project, and declares the optional `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` variables. Change it in the same pull request as the code it describes. A workflow checks it on every pull request with [`@photon-ai/template`](https://www.npmjs.com/package/@photon-ai/template), the reader Photon uses; run `npx @photon-ai/template check photon.jsonc` to check it yourself.
+`photon.jsonc` tells Photon what this template needs, so the Photon dashboard can set it up automatically. It names the channels the agent talks on, says Photon delivers messages as webhooks to `/eve/v1/photon` signed with Standard Webhooks, the way the adapter checks them, lists the five Photon bindings written into the project Photon deploys, names the hosts it deploys to, Vercel and Railway (Railway builds the `Dockerfile` and keeps eve's workflow state on a volume), and declares the optional `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` variables. Change it in the same pull request as the code it describes. A workflow checks it on every pull request with [`@photon-ai/template`](https://www.npmjs.com/package/@photon-ai/template), the reader Photon uses; run `npx @photon-ai/template check photon.jsonc` to check it yourself.
 
 ## License
 
