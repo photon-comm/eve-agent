@@ -11,7 +11,10 @@
   "categories": ["assistant"],
   "author": { "name": "Photon", "url": "https://photon.codes" },
   "license": "Apache-2.0",
-  "links": { "docs": "./README.md" },
+  "links": {
+    "source": "https://github.com/photon-comm/eve-agent",
+    "docs": "./README.md",
+  },
 
   "channels": [
     { "type": "imessage", "lines": ["shared", "dedicated"], "defaultLine": "shared" },
