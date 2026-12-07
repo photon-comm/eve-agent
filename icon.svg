@@ -1,10 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 101.9 101.9" fill="none">
-<rect x="0.000244141" width="101.9" height="101.9" fill="black"/>
-<path d="M49.2811 66.9377L75.0311 34.9622H68.1393L47.9096 60.1058L42.4236 66.9377H49.2811Z" fill="white"/>
-<path d="M0 34.9622H42.4048V40.0704H0V34.9622Z" fill="white"/>
-<rect y="48.2844" width="27.6587" height="5.10824" fill="white"/>
-<rect y="61.816" width="27.6588" height="5.10824" fill="white"/>
-<rect width="32.2696" height="5.10824" transform="matrix(-1 0 0 1 101.9 34.9622)" fill="white"/>
-<rect width="27.6587" height="5.10824" transform="matrix(-1 0 0 1 101.9 48.2844)" fill="white"/>
-<rect width="27.6588" height="5.10824" transform="matrix(-1 0 0 1 101.9 61.816)" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <rect width="32" height="32" fill="#000"/>
+  <g fill="#fff">
+    <path d="M15.6069 19.7654L21.6717 12.2344H20.0485L15.2839 18.1563L13.9918 19.7654H15.6069Z"/>
+    <path d="M4 12.2344H13.9874V13.4375H4V12.2344Z"/>
+    <path d="M10.5143 15.3721H4V16.5752H10.5143V15.3721Z"/>
+    <path d="M10.5143 18.5591H4V19.7622H10.5143V18.5591Z"/>
+    <path d="M20.3997 12.2344H28V13.4375H20.3997V12.2344Z"/>
+    <path d="M21.4857 15.3721H28V16.5752H21.4857V15.3721Z"/>
+    <path d="M21.4857 18.5591H28V19.7622H21.4857V18.5591Z"/>
+  </g>
 </svg>
