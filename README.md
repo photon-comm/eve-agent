@@ -51,7 +51,7 @@ To get real messages on your machine, Photon needs a public HTTPS URL. Point a t
 
 ## Who it answers
 
-`PHOTON_ALLOWED_USERS` takes a comma-separated list of senders' handles, such as phone numbers in E.164 format, like `+15551234567`, and email addresses. The agent checks each message's sender, by the handle Photon reports for them, against the list on every channel. A message from anyone else is dropped before it reaches the agent: no reply and no read receipt. With the variable empty, the agent answers everyone who messages it. The check is at the top of `dispatch` in `agent/channels/photon.ts`.
+`PHOTON_ALLOWED_USERS` takes a comma-separated list of senders' handles, such as phone numbers in E.164 format, like `+15551234567`, and email addresses. The agent checks each message's sender, by the handle Photon reports for them, against the list on every channel. A message from anyone else is dropped before it reaches the agent and gets no reply. A read receipt marks the whole conversation read, so in a group, a message from someone on the list also marks earlier messages from people not on it as read. With the variable empty, the agent answers everyone who messages it. The check is at the top of `dispatch` in `agent/channels/photon.ts`.
 
 When Photon deploys the agent for you, it fills the list from the channel you set up first. On a shared iMessage or WhatsApp line, it writes the people paired with the line who had texted it when Photon deployed the agent, by phone number or iMessage email. On a dedicated line, and on WhatsApp Business, Telegram, SMS and email, it leaves the list empty. If you also message the agent from a handle the list doesn't name, such as your email address, add that handle to the list or empty it.
 
