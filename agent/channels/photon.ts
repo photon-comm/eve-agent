@@ -62,7 +62,6 @@ async function dispatch(thread: Thread, message: Message): Promise<void> {
     auth: {
       attributes: {
         ...(message.author.userName ? { user_name: message.author.userName } : {}),
-        photon_message_id: message.id,
         ...(spaceId ? { photon_space_id: spaceId } : {}),
       },
       authenticator: "photon",

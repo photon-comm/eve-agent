@@ -65,7 +65,6 @@ export interface ResolvedModelTarget {
   apiKey: string;
   modelId: string;
   sessionId?: string;
-  messageId?: string;
 }
 
 export function resolveModelTarget(
@@ -75,7 +74,6 @@ export function resolveModelTarget(
   const attributes = ctx?.session.auth.current?.attributes;
   const rawSessionId = readAttribute(attributes, "photon_space_id") ?? ctx?.session.id?.trim();
   const sessionId = rawSessionId ? rawSessionId.slice(0, MAX_SESSION_ID_LENGTH) : undefined;
-  const messageId = readAttribute(attributes, "photon_message_id");
   const selectedModel = env.MODEL?.trim() || PHOTON_DEFAULT_MODEL;
 
   const openRouterKey = env.OPENROUTER_API_KEY?.trim();
@@ -88,7 +86,6 @@ export function resolveModelTarget(
       apiKey: openRouterKey,
       modelId,
       sessionId,
-      messageId,
     };
   }
 
@@ -103,7 +100,6 @@ export function resolveModelTarget(
     apiKey: photonApiKey,
     modelId: selectedModel,
     sessionId,
-    messageId,
   };
 }
 
@@ -189,14 +185,12 @@ async function openRouterContextWindowTokens(modelId: string): Promise<number | 
   }
 }
 
-async function photonSelection(resolved: ResolvedModelTarget): Promise<ModelSelection> {
+export async function photonSelection(resolved: ResolvedModelTarget): Promise<ModelSelection> {
   const baseURL = resolved.baseURL!;
-  const headers = resolved.messageId ? { "Photon-Message-Id": resolved.messageId } : undefined;
   const gateway = createOpenRouter({
     apiKey: resolved.apiKey,
     baseURL,
     compatibility: "compatible",
-    ...(headers ? { headers } : {}),
   });
   const tokens = await gatewayContextWindowTokens(baseURL, resolved.modelId);
   return {

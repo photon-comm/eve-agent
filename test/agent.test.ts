@@ -4,6 +4,7 @@ import {
   DEFAULT_PHOTON_API_URL,
   PHOTON_DEFAULT_MODEL,
   photonGatewayBaseUrl,
+  photonSelection,
   resolveModelTarget,
 } from "../agent/agent.ts";
 
@@ -38,7 +39,6 @@ describe("eve-agent model routing", () => {
             current: {
               attributes: {
                 photon_space_id: "spc_abc",
-                photon_message_id: "msg_xyz",
               },
               authenticator: "photon",
               issuer: "photon",
@@ -57,8 +57,72 @@ describe("eve-agent model routing", () => {
       apiKey: "pho_sk_secret",
       modelId: PHOTON_DEFAULT_MODEL,
       sessionId: "spc_abc",
-      messageId: "msg_xyz",
     });
+  });
+
+  it("sends session_id in the body without Photon-Message-Id or Photon-Space-Id headers", async () => {
+    const resolved = resolveModelTarget(baseEnv, {
+      session: {
+        id: "eve_sess_headers",
+        auth: {
+          current: {
+            attributes: {
+              photon_space_id: "spc_headers_123",
+              photon_message_id: "msg_should_not_send",
+            },
+            authenticator: "photon",
+            issuer: "photon",
+            principalId: "photon:usr_1",
+            principalType: "user",
+            subject: "usr_1",
+          },
+        },
+      },
+    });
+    assert.equal("messageId" in resolved, false);
+
+    const requests: { url: string; headers: Record<string, string>; body: Record<string, unknown> }[] =
+      [];
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.endsWith("/models")) {
+        return Response.json({
+          data: [{ id: PHOTON_DEFAULT_MODEL, context_window: 1_000_000 }],
+        });
+      }
+      const headers: Record<string, string> = {};
+      new Headers(init?.headers).forEach((value, key) => {
+        headers[key.toLowerCase()] = value;
+      });
+      const body = init?.body ? JSON.parse(String(init.body)) : {};
+      requests.push({ url, headers, body });
+      return Response.json({
+        id: "chatcmpl_1",
+        choices: [{ index: 0, message: { role: "assistant", content: "hi" }, finish_reason: "stop" }],
+        usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 },
+      });
+    }) as typeof fetch;
+
+    try {
+      const selection = await photonSelection(resolved);
+      const model = selection.model as unknown as {
+        doGenerate: (opts: {
+          prompt: { role: "user"; content: { type: "text"; text: string }[] }[];
+        }) => Promise<unknown>;
+      };
+      await model.doGenerate({
+        prompt: [{ role: "user", content: [{ type: "text", text: "hello" }] }],
+      });
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0]!.url, "https://api.photon.codes/v1/projects/pho_prj_123/ai/v1/chat/completions");
+    assert.equal(requests[0]!.headers["photon-message-id"], undefined);
+    assert.equal(requests[0]!.headers["photon-space-id"], undefined);
+    assert.equal(requests[0]!.body.session_id, "spc_headers_123");
   });
 
   it("uses picked MODEL on Photon AI Gateway", () => {
@@ -89,7 +153,6 @@ describe("eve-agent model routing", () => {
       apiKey: "sk-or-v1-test",
       modelId: "openrouter/auto",
       sessionId: undefined,
-      messageId: undefined,
     });
 
     const pickedWithOpenRouter = resolveModelTarget({
