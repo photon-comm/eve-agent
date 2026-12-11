@@ -2,7 +2,7 @@
 
 A personal assistant people message on iMessage, WhatsApp, Telegram, SMS and email. It runs on [eve](https://eve.dev/docs), Vercel's agent framework, and [Photon](https://photon.codes) carries the messages between those apps and your Vercel deployment. Message it on any channel your Photon project connects, and the agent answers in short, plain-text replies.
 
-Messages reach the agent at `/eve/v1/photon` through eve's Chat SDK channel and Photon's Chat SDK adapter, [`@photon-ai/chat-adapter`](https://www.npmjs.com/package/@photon-ai/chat-adapter), which reaches every platform a Photon project has connected. It runs on Photon Beta. By default, the model runs through Vercel AI Gateway, which a Vercel deployment signs in to with its own OIDC token, so there is no model key to paste; you can also set `OPENROUTER_API_KEY` to route model calls through OpenRouter instead. Set `PHOTON_ALLOWED_USERS` to the handles you message it from, such as your phone number, and the agent answers only you.
+Messages reach the agent at `/eve/v1/photon` through eve's Chat SDK channel and Photon's Chat SDK adapter, [`@photon-ai/chat-adapter`](https://www.npmjs.com/package/@photon-ai/chat-adapter), which reaches every platform a Photon project has connected. It runs on Photon Beta. By default, model calls run through **Photon AI Gateway** (`https://api.photon.codes/v1/projects/{projectId}/ai/v1`) using your deploy's `PHOTON_API_KEY` and model `photon/interaction`, so no external model key is required on Vercel or Railway; you can also set `OPENROUTER_API_KEY` to route model calls through OpenRouter instead. Set `PHOTON_ALLOWED_USERS` to the handles you message it from, such as your phone number, and the agent answers only you.
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/photon-comm/eve-agent&env=PHOTON_PROJECT_ID,PHOTON_API_KEY&envDescription=Your%20Photon%20project%20ID%20and%20a%20project%20API%20key%2C%20from%20the%20API%20keys%20page%20of%20your%20project%20at%20app.beta.photon.codes.&envLink=https%3A%2F%2Fgithub.com%2Fphoton-comm%2Feve-agent%23environment-variables&project-name=eve-agent&repository-name=eve-agent)
 
@@ -16,7 +16,7 @@ Photon deploys this repo to your Vercel account with its values already set. Whe
 
 ## Deploy by hand
 
-1. Create a project in the [Photon Beta dashboard](https://app.beta.photon.codes). On its API keys page, copy the project ID. Then type a key name, choose **Create key**, then **Custom**, select the `project:read` and `project:write` permissions, set **Expires** to **No expiry**, and choose **Create key**. A key that expires stops the agent's replies when it does. Copy the key: Photon shows it only once.
+1. Create a project in the [Photon Beta dashboard](https://app.beta.photon.codes). On its API keys page, copy the project ID. Then type a key name, choose **Create key**, then **Custom**, select the `project:read`, `project:write`, and `models:use` permissions, set **Expires** to **No expiry**, and choose **Create key**. A key that expires stops the agent's replies when it does. Copy the key: Photon shows it only once.
 2. Connect a channel on the project's **iMessage**, **WhatsApp**, **WhatsApp Business**, **Telegram**, **SMS** or **Email** page. The agent answers on every channel the project connects. For iMessage, choose **Shared line**, then **Use the shared line**, and add the phone number you'll text from. Photon pairs it with a number from its pool, and the agent can reply once you text that number. A dedicated line works too.
 3. Click **Deploy with Vercel** above and paste the project ID and the key when Vercel asks for them.
 4. When the deploy finishes, open the project's Webhooks page in the Photon Beta dashboard and add a webhook destination. Give it a name, set its URL to
@@ -45,7 +45,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Fill in `.env.local` before the last step. `npm run dev` runs `eve dev`, which starts the agent on port 2000 and opens a chat with it in your terminal. If no model is connected yet, eve asks you to sign in with a Vercel account or paste an AI Gateway key.
+Fill in `.env.local` before the last step. `npm run dev` runs `eve dev`, which starts the agent on port 2000 and opens a chat with it in your terminal. With `PHOTON_PROJECT_ID` and `PHOTON_API_KEY` set, model calls route through Photon AI Gateway automatically.
 
 To get real messages on your machine, Photon needs a public HTTPS URL. Point a tunnel such as ngrok at port 2000, add a second webhook destination for `https://<tunnel-host>/eve/v1/photon` with API version `2026-07-01` and the `message.received` event, and put its signing secret in `PHOTON_WEBHOOK_SECRET` in `.env.local`. Every enabled destination that subscribes to `message.received` receives every message, so delete the tunnel destination when you are done, or both agents will reply.
 
@@ -57,22 +57,20 @@ When Photon deploys the agent for you, it fills the list from the channel you se
 
 ## Model
 
-`agent/agent.ts` defaults to `openai/gpt-6-luna-fast` through [Vercel AI Gateway](https://vercel.com/docs/ai-gateway). On Vercel, the deployment authenticates to AI Gateway with its OIDC token, so you need no API key ([eve docs](https://eve.dev/docs/guides/deployment/vercel), [Vercel docs](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc)). Requests are charged to your Vercel team's AI Gateway credits; see [AI Gateway pricing](https://vercel.com/docs/ai-gateway/pricing) for the free tier.
-
-If `OPENROUTER_API_KEY` is set, `agent/agent.ts` routes model calls through [OpenRouter](https://openrouter.ai), billed to your OpenRouter account, to the model `OPENROUTER_MODEL` names. Unset, it uses OpenRouter's Auto Router, `openrouter/auto`, which picks a model for each request. eve compacts the conversation before it outgrows the model's context window: for a model you name, the smallest window OpenRouter lists for it; for the Auto Router, 1M tokens; and 128K tokens when OpenRouter can't be asked. To change the AI Gateway model, edit `GATEWAY_MODEL` in `agent/agent.ts`, and `GATEWAY_CONTEXT_WINDOW_TOKENS` to that model's context window.
+`agent/agent.ts` defaults to `photon/interaction` through **Photon AI Gateway** (`${PHOTON_API_URL}/v1/projects/${PHOTON_PROJECT_ID}/ai/v1`), authenticated with `PHOTON_API_KEY` on both Vercel and Railway. You can pick any of the six catalog models in the setup dropdown (`MODEL`), or set `OPENROUTER_API_KEY` under **Advanced** to route calls through [OpenRouter](https://openrouter.ai) instead (billed to your OpenRouter account). When `OPENROUTER_API_KEY` is set, `agent/agent.ts` uses `OPENROUTER_MODEL` if set, otherwise `MODEL` (falling back to `openrouter/auto` when `MODEL` is `photon/interaction`, which is only on Photon AI Gateway).
 
 ## Environment variables
 
 | Variable                  | Required               | What it is                                                                                               | Where to get it                                                                                      |
 | ------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `PHOTON_PROJECT_ID`       | Yes                    | Your Photon project ID.                                                                                  | [Photon Beta dashboard](https://app.beta.photon.codes), your project's API keys page.                |
-| `PHOTON_API_KEY`          | Yes                    | A project API key with `project:read` and `project:write`. The agent uses it to send replies.            | Same API keys page, **Create key**. Shown once, when you create the key.                             |
+| `PHOTON_API_KEY`          | Yes                    | A project API key with `project:read`, `project:write`, and `models:use`. Used for replies and AI Gateway. | Same API keys page, **Create key**. Shown once, when you create the key.                             |
 | `PHOTON_WEBHOOK_SECRET`   | Yes, to get messages   | Signing secret of the Photon webhook destination that points to `https://<host>/eve/v1/photon`.          | Photon Beta dashboard, your project's Webhooks page. Shown once, when you add the destination.       |
-| `PHOTON_API_URL`          | No                     | The Photon API the agent calls. Unset means `https://api.photon.codes`.                                  | Leave it unset. Photon sets it when it deploys the agent for you.                                    |
+| `PHOTON_API_URL`          | No                     | The Photon API origin the agent calls. Unset means `https://api.photon.codes`.                           | Leave it unset. Photon sets it when it deploys the agent for you.                                    |
 | `PHOTON_ALLOWED_USERS`    | No                     | Comma-separated handles the agent answers, like phone numbers (E.164) or emails. Empty means everyone.   | The handles you message the agent from.                                                              |
-| `AI_GATEWAY_API_KEY`      | No                     | AI Gateway key. Not needed on Vercel, where the deployment uses OIDC. Needed on other hosts.             | Vercel dashboard, **AI Gateway**, **API Keys**.                                                      |
-| `OPENROUTER_API_KEY`      | On Railway, or `AI_GATEWAY_API_KEY` | OpenRouter API key. When set, routes model calls through OpenRouter instead of Vercel AI Gateway.        | [OpenRouter Keys](https://openrouter.ai/settings/keys).                                              |
-| `OPENROUTER_MODEL`        | No                     | The OpenRouter model to use with `OPENROUTER_API_KEY`. Unset means `openrouter/auto`.                    | A model ID from [OpenRouter Models](https://openrouter.ai/models), like `anthropic/claude-sonnet-4.5`. |
+| `MODEL`                   | No                     | Model ID for Photon AI Gateway. Defaults to `photon/interaction`.                                        | Setup page **Model** dropdown.                                                                       |
+| `OPENROUTER_API_KEY`      | No                     | OpenRouter API key. When set, routes model calls through OpenRouter instead of Photon AI Gateway.        | [OpenRouter Keys](https://openrouter.ai/settings/keys).                                              |
+| `OPENROUTER_MODEL`        | No                     | Optional OpenRouter model override when `OPENROUTER_API_KEY` is set.                                     | A model ID from [OpenRouter Models](https://openrouter.ai/models), like `anthropic/claude-sonnet-4.5`. |
 
 `.env.example` lists the same variables for local runs.
 
@@ -91,7 +89,7 @@ eve also gives the agent its [default tools](https://eve.dev/docs/concepts/built
 
 ## photon.jsonc
 
-`photon.jsonc` tells Photon what this template needs, so the Photon dashboard can set it up automatically. It names the channels the agent talks on, says Photon delivers messages as webhooks to `/eve/v1/photon` signed with Standard Webhooks, the way the adapter checks them, lists the five Photon bindings written into the project Photon deploys, names the hosts it deploys to, Vercel and Railway (Railway builds the `Dockerfile` and keeps eve's workflow state on a volume), and declares the optional `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` variables. Change it in the same pull request as the code it describes. A workflow checks it on every pull request with [`@photon-ai/template`](https://www.npmjs.com/package/@photon-ai/template), the reader Photon uses; run `npx @photon-ai/template check photon.jsonc` to check it yourself.
+`photon.jsonc` tells Photon what this template needs, so the Photon dashboard can set it up automatically. It names the channels the agent talks on, says Photon delivers messages as webhooks to `/eve/v1/photon` signed with Standard Webhooks, the way the adapter checks them, lists the five Photon bindings written into the project Photon deploys, names the hosts it deploys to, Vercel and Railway (Railway builds the `Dockerfile` and keeps eve's workflow state on a volume), and declares the `MODEL` dropdown and optional `OPENROUTER_API_KEY` under Advanced. Change it in the same pull request as the code it describes. A workflow checks it on every pull request with [`@photon-ai/template`](https://www.npmjs.com/package/@photon-ai/template), the reader Photon uses; run `npx @photon-ai/template check photon.jsonc` to check it yourself.
 
 ## License
 

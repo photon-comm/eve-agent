@@ -42,27 +42,33 @@
     "PHOTON_ALLOWED_USERS": "photon.owner.phones",
   },
 
-  // The model runs through Vercel AI Gateway on the person's own Vercel account
-  // by default; setting OPENROUTER_API_KEY routes model calls through OpenRouter
-  // instead, to OPENROUTER_MODEL or the Auto Router.
+  // By default, the model runs through Photon AI Gateway with the project's
+  // Photon API key and model photon/interaction. Setting OPENROUTER_API_KEY
+  // routes model calls through OpenRouter instead.
   "vars": {
+    "MODEL": {
+      "type": "enum",
+      "title": "Model",
+      "description": "Photon's pick for chatting on iMessage, WhatsApp and Slack. Usage is billed to this project.",
+      "default": "photon/interaction",
+      "options": [
+        { "value": "photon/interaction", "label": "Photon Interaction (recommended)" },
+        { "value": "anthropic/claude-sonnet-5.5", "label": "Claude Sonnet 5.5" },
+        { "value": "openai/gpt-6.1-terra", "label": "GPT-6.1 Terra" },
+        { "value": "google/gemini-3.8-flash", "label": "Gemini 3.8 Flash" },
+        { "value": "anthropic/claude-haiku-5.5", "label": "Claude Haiku 5.5" },
+        { "value": "deepseek/deepseek-v4.1-flash-1017", "label": "DeepSeek V4.1 Flash 1017" },
+      ],
+    },
     "OPENROUTER_API_KEY": {
       "type": "secret",
       "title": "OpenRouter API key",
-      "description": "Routes model calls through OpenRouter instead of Vercel AI Gateway. Optional on Vercel; needed on Railway, which can't sign in to AI Gateway on its own.",
+      "description": "Optional. Routes model calls through OpenRouter instead of Photon AI Gateway. Photon Interaction is not available on OpenRouter.",
       "required": false,
+      "advanced": true,
       "link": "https://openrouter.ai/settings/keys",
       "placeholder": "sk-or-v1-…",
       "pattern": "^sk-or-",
-    },
-    "OPENROUTER_MODEL": {
-      "type": "string",
-      "title": "OpenRouter model",
-      "description": "Optional. The OpenRouter model to use with your OpenRouter API key. Empty means openrouter/auto, which picks a model for each request.",
-      "required": false,
-      "advanced": true,
-      "link": "https://openrouter.ai/models",
-      "placeholder": "openrouter/auto",
     },
   },
 
