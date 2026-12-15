@@ -56,10 +56,14 @@ async function dispatch(thread: Thread, message: Message): Promise<void> {
   if (typeof content === "string" ? content.trim() === "" : content.length === 0) {
     return;
   }
+  const spaceId = thread.id.split(":")[1];
   await send(content, {
     thread,
     auth: {
-      attributes: message.author.userName ? { user_name: message.author.userName } : {},
+      attributes: {
+        ...(message.author.userName ? { user_name: message.author.userName } : {}),
+        ...(spaceId ? { photon_space_id: spaceId } : {}),
+      },
       authenticator: "photon",
       issuer: "photon",
       principalId: `photon:${message.author.userId}`,
