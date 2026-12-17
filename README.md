@@ -70,8 +70,8 @@ If `OPENROUTER_API_KEY` is set, `agent/agent.ts` routes model calls through [Ope
 | `PHOTON_WEBHOOK_SECRET`   | Yes, to get messages   | Signing secret of the Photon webhook destination that points to `https://<host>/eve/v1/photon`.          | Photon Beta dashboard, your project's Webhooks page. Shown once, when you add the destination.       |
 | `PHOTON_API_URL`          | No                     | The Photon API the agent calls. Unset means `https://api.photon.codes`.                                  | Leave it unset. Photon sets it when it deploys the agent for you.                                    |
 | `PHOTON_ALLOWED_USERS`    | No                     | Comma-separated handles the agent answers, like phone numbers (E.164) or emails. Empty means everyone.   | The handles you message the agent from.                                                              |
-| `AI_GATEWAY_API_KEY`      | On Railway without OpenRouter | Authenticates requests to AI Gateway when the host can't sign in automatically. | Vercel dashboard, **AI Gateway**, **API Keys**. |
-| `OPENROUTER_API_KEY`      | On Railway without an AI Gateway key | Set this to send model calls to OpenRouter. | [OpenRouter Keys](https://openrouter.ai/settings/keys). |
+| `AI_GATEWAY_API_KEY`      | Off Vercel, without OpenRouter | Authenticates requests to AI Gateway when the host can't sign in automatically. | Vercel dashboard, **AI Gateway**, **API Keys**. |
+| `OPENROUTER_API_KEY`      | Off Vercel, without an AI Gateway key | Set this to send model calls to OpenRouter. | [OpenRouter Keys](https://openrouter.ai/settings/keys). |
 | `OPENROUTER_MODEL`        | No                     | The OpenRouter model to use with `OPENROUTER_API_KEY`. Defaults to `openai/gpt-5-mini`.                  | A model ID from [OpenRouter Models](https://openrouter.ai/models), like `anthropic/claude-sonnet-4.5`. |
 
 `.env.example` lists the same variables for local runs.
