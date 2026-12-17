@@ -87,7 +87,7 @@ agent/
 Dockerfile                   how Railway builds and starts the agent
 ```
 
-eve also gives the agent its [default tools](https://eve.dev/docs/concepts/built-in-tools), such as web search and web fetch. Edit `agent/instructions.md` to change how it talks, and add tools under `agent/tools/`.
+eve also gives the agent its [default tools](https://eve.dev/docs/concepts/built-in-tools), such as web search and web fetch. Edit `agent/instructions.md` to change how Eve introduces itself, explains Photon and replies to messages, and add tools under `agent/tools/`.
 
 ## photon.jsonc
 

@@ -4,7 +4,7 @@
   "compatibilityDate": "2026-10-13",
 
   "name": "eve-agent",
-  "version": "2.2.1",
+  "version": "2.2.2",
   "title": "Vercel Eve Agent",
   "description": "An assistant people message on iMessage, WhatsApp, Telegram, SMS and email, built on eve, Vercel's agent framework.",
   "icon": "./icon.svg",
