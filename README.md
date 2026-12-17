@@ -10,9 +10,11 @@ Messages reach the agent at `/eve/v1/photon` through eve's Chat SDK channel and 
 
 1. Sign in to the Photon Beta dashboard at [app.beta.photon.codes](https://app.beta.photon.codes) and create a project from the **Vercel Eve Agent** template.
 2. Choose the channel to set up first. For iMessage or WhatsApp, choose a shared or a dedicated line. On a shared line, add the number you'll message from and message the line Photon pairs it with. Connect any other channel on its own page in the dashboard.
-3. Connect your Vercel account.
+3. Choose Railway or Vercel and connect your account. On Railway, enter your [OpenRouter API key](https://openrouter.ai/settings/keys). If you already have an AI Gateway key, you can set `AI_GATEWAY_API_KEY` in Railway instead. On Vercel, leave the OpenRouter key blank to use [your team's AI Gateway](#model).
 
-Photon deploys this repo to your Vercel account with its values already set. When the deploy finishes, message the agent on the channel you set up.
+Photon deploys this repo to the host you chose. When the deploy finishes, message the agent on the channel you set up.
+
+If neither key is set on Railway, the agent stays online and replies with a setup reminder. Add `OPENROUTER_API_KEY` or `AI_GATEWAY_API_KEY` in the Railway service variables and redeploy.
 
 ## Deploy by hand
 

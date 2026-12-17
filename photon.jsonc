@@ -4,7 +4,7 @@
   "compatibilityDate": "2026-10-13",
 
   "name": "eve-agent",
-  "version": "2.2.3",
+  "version": "2.2.4",
   "title": "Vercel Eve Agent",
   "description": "An assistant people message on iMessage, WhatsApp, Telegram, SMS and email, built on eve, Vercel's agent framework.",
   "icon": "./icon.svg",
@@ -49,7 +49,7 @@
     "OPENROUTER_API_KEY": {
       "type": "secret",
       "title": "OpenRouter API key",
-      "description": "On Vercel, enter an OpenRouter key or leave this blank to use your team's AI Gateway, which requires a valid payment method even for free credits. Railway needs this key or an AI Gateway key.",
+      "description": "Needed on Railway. On Vercel, enter an OpenRouter key or leave this blank to use your team's AI Gateway, which requires a valid payment method even for free credits.",
       "required": false,
       "link": "https://openrouter.ai/settings/keys",
       "placeholder": "sk-or-v1-…",

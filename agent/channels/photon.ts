@@ -7,6 +7,15 @@ import {
   messageToUserContent,
 } from "eve/channels/chat-sdk";
 
+const setupHint =
+  process.env.RAILWAY_PROJECT_ID &&
+  !process.env.VERCEL &&
+  !process.env.OPENROUTER_API_KEY?.trim() &&
+  !process.env.AI_GATEWAY_API_KEY?.trim()
+    ? "Eve needs a model key. Set OPENROUTER_API_KEY or AI_GATEWAY_API_KEY in Railway service variables, then redeploy."
+    : undefined;
+if (setupHint) console.error(setupHint);
+
 // Receives messages from Photon at POST /eve/v1/photon and sends the agent's
 // replies back through the same conversation. The adapter reads
 // PHOTON_PROJECT_ID, PHOTON_API_KEY, PHOTON_WEBHOOK_SECRET and PHOTON_API_URL.
@@ -83,6 +92,7 @@ async function dispatch(thread: Thread, message: Message): Promise<void> {
     // Not on the list: no reply and no read receipt.
     return;
   }
+  if (setupHint && message.author.isBot) return;
   try {
     await bot.getAdapter("photon").markAsRead(thread.id, message.id);
   } catch {
@@ -90,6 +100,10 @@ async function dispatch(thread: Thread, message: Message): Promise<void> {
   }
   const content = messageToUserContent(message);
   if (typeof content === "string" ? content.trim() === "" : content.length === 0) {
+    return;
+  }
+  if (setupHint) {
+    await thread.post(setupHint);
     return;
   }
   await send(content, {
