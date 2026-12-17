@@ -4,6 +4,7 @@ import { defineAgent, defineDynamic } from "eve";
 
 const GATEWAY_MODEL = "openai/gpt-6-luna-fast";
 const GATEWAY_CONTEXT_WINDOW_TOKENS = 1_050_000;
+const OPENROUTER_DEFAULT_MODEL = "openai/gpt-5-mini";
 // OpenRouter's Auto Router picks a model for each request, among those whose
 // context window fits it, up to 2M tokens; eve compacts as for 1M tokens.
 const OPENROUTER_AUTO_MODEL = "openrouter/auto";
@@ -90,7 +91,7 @@ async function openRouterSelection(apiKey: string, modelId: string): Promise<Ope
 // A model ID string routes through Vercel AI Gateway. On Vercel, the
 // deployment signs in to AI Gateway with its OIDC token, so no API key is
 // needed. When OPENROUTER_API_KEY is set, route through OpenRouter instead,
-// to OPENROUTER_MODEL or the Auto Router.
+// to OPENROUTER_MODEL or the fixed default.
 export default defineAgent({
   model: defineDynamic({
     events: {
@@ -110,7 +111,7 @@ export default defineAgent({
         }
         return openRouterSelection(
           apiKey,
-          process.env.OPENROUTER_MODEL?.trim() || OPENROUTER_AUTO_MODEL,
+          process.env.OPENROUTER_MODEL?.trim() || OPENROUTER_DEFAULT_MODEL,
         );
       },
     },

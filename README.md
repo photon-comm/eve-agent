@@ -59,7 +59,7 @@ When Photon deploys the agent for you, it fills the list from the channel you se
 
 `agent/agent.ts` defaults to `openai/gpt-6-luna-fast` through [Vercel AI Gateway](https://vercel.com/docs/ai-gateway). On Vercel, the deployment authenticates to AI Gateway with its OIDC token, so you need no API key ([eve docs](https://eve.dev/docs/guides/deployment/vercel), [Vercel docs](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc)). Requests are charged to your Vercel team's AI Gateway credits; see [AI Gateway pricing](https://vercel.com/docs/ai-gateway/pricing) for the free tier.
 
-If `OPENROUTER_API_KEY` is set, `agent/agent.ts` routes model calls through [OpenRouter](https://openrouter.ai), billed to your OpenRouter account, to the model `OPENROUTER_MODEL` names. Unset, it uses OpenRouter's Auto Router, `openrouter/auto`, which picks a model for each request. eve compacts the conversation before it outgrows the model's context window: for a model you name, the smallest window OpenRouter lists for it; for the Auto Router, 1M tokens; and 128K tokens when OpenRouter can't be asked. To change the AI Gateway model, edit `GATEWAY_MODEL` in `agent/agent.ts`, and `GATEWAY_CONTEXT_WINDOW_TOKENS` to that model's context window.
+If `OPENROUTER_API_KEY` is set, `agent/agent.ts` routes model calls through [OpenRouter](https://openrouter.ai), billed to your OpenRouter account. The default is [`openai/gpt-5-mini`](https://openrouter.ai/openai/gpt-5-mini). Set `OPENROUTER_MODEL` to choose another model with tool calling. eve compacts the conversation using the smallest context window OpenRouter lists for the model, or 128K tokens when the lookup fails. If you explicitly select `openrouter/auto`, eve uses 1M tokens. To change the AI Gateway model, edit `GATEWAY_MODEL` in `agent/agent.ts`, and `GATEWAY_CONTEXT_WINDOW_TOKENS` to that model's context window.
 
 ## Environment variables
 
@@ -72,7 +72,7 @@ If `OPENROUTER_API_KEY` is set, `agent/agent.ts` routes model calls through [Ope
 | `PHOTON_ALLOWED_USERS`    | No                     | Comma-separated handles the agent answers, like phone numbers (E.164) or emails. Empty means everyone.   | The handles you message the agent from.                                                              |
 | `AI_GATEWAY_API_KEY`      | No                     | AI Gateway key. Not needed on Vercel, where the deployment uses OIDC. Needed on other hosts.             | Vercel dashboard, **AI Gateway**, **API Keys**.                                                      |
 | `OPENROUTER_API_KEY`      | On Railway, or `AI_GATEWAY_API_KEY` | OpenRouter API key. When set, routes model calls through OpenRouter instead of Vercel AI Gateway.        | [OpenRouter Keys](https://openrouter.ai/settings/keys).                                              |
-| `OPENROUTER_MODEL`        | No                     | The OpenRouter model to use with `OPENROUTER_API_KEY`. Unset means `openrouter/auto`.                    | A model ID from [OpenRouter Models](https://openrouter.ai/models), like `anthropic/claude-sonnet-4.5`. |
+| `OPENROUTER_MODEL`        | No                     | The OpenRouter model to use with `OPENROUTER_API_KEY`. Defaults to `openai/gpt-5-mini`.                  | A model ID from [OpenRouter Models](https://openrouter.ai/models), like `anthropic/claude-sonnet-4.5`. |
 
 `.env.example` lists the same variables for local runs.
 
