@@ -2,8 +2,8 @@ import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import type { LanguageModel } from "ai";
 import { defineAgent, defineDynamic } from "eve";
 
-const GATEWAY_MODEL = "openai/gpt-6-luna-fast";
-const GATEWAY_CONTEXT_WINDOW_TOKENS = 1_050_000;
+const GATEWAY_MODEL = "openai/gpt-5.2";
+const GATEWAY_CONTEXT_WINDOW_TOKENS = 400_000;
 const OPENROUTER_DEFAULT_MODEL = "openai/gpt-5-mini";
 // OpenRouter's Auto Router picks a model for each request, among those whose
 // context window fits it, up to 2M tokens; eve compacts as for 1M tokens.

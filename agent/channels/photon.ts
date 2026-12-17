@@ -1,7 +1,11 @@
 import { createMemoryState } from "@chat-adapter/state-memory";
 import { createPhotonAdapter, type PhotonAdapter } from "@photon-ai/chat-adapter";
 import type { Message, Thread } from "chat";
-import { chatSdkChannel, messageToUserContent } from "eve/channels/chat-sdk";
+import {
+  chatSdkChannel,
+  type ChatSdkChannelContext,
+  messageToUserContent,
+} from "eve/channels/chat-sdk";
 
 // Receives messages from Photon at POST /eve/v1/photon and sends the agent's
 // replies back through the same conversation. The adapter reads
@@ -15,6 +19,12 @@ export const { bot, channel, send } = chatSdkChannel({
   streaming: false,
   // A message that arrives while the agent is replying steers that reply.
   concurrency: "concurrent",
+  events: {
+    "turn.failed": (error, channel) =>
+      postFailure(channel, "I hit an error while handling your request", error),
+    "session.failed": (error, channel) =>
+      postFailure(channel, "This session could not recover from an error", error),
+  },
 });
 
 bot.onDirectMessage(dispatch);
@@ -22,6 +32,32 @@ bot.onNewMention(dispatch);
 bot.onNewMessage(/[\s\S]*/, dispatch);
 
 export default channel;
+
+// A terminal failure emits turn.failed followed by session.failed with the
+// same error ID. Keep the receipt in this session only, after delivery.
+async function postFailure(
+  { thread, state }: ChatSdkChannelContext,
+  prefix: string,
+  { message, details }: { message: string; details?: unknown },
+): Promise<void> {
+  if (!thread) return;
+  const info = details && typeof details === "object" ? details : {};
+  const id = "errorId" in info && typeof info.errorId === "string" ? info.errorId.trim() : "";
+  if (id && state.lastPostedErrorId === id) return;
+
+  const name = "name" in info && typeof info.name === "string" ? info.name.trim() : "";
+  const text = message.trim();
+  const hint = [name, text.length > 160 ? text.slice(0, 159).trimEnd() + "…" : text]
+    .filter(Boolean)
+    .join(": ");
+  const lines = [
+    `${prefix}${hint ? ` (${hint})` : ""}.`,
+    "Please try again, rephrase, or reach out if it keeps failing.",
+  ];
+  if (id) lines.push(`Error id: ${id}`);
+  await thread.post(lines.join("\n\n"));
+  if (id) state.lastPostedErrorId = id;
+}
 
 // eve also runs this file when it builds, and the adapter checks its keys as
 // soon as it is created. Creating it on first use lets the agent build, and
