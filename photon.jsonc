@@ -4,7 +4,7 @@
   "compatibilityDate": "2026-10-13",
 
   "name": "eve-agent",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "title": "Vercel Eve Agent",
   "description": "An assistant people message on iMessage, WhatsApp, Telegram, SMS and email, built on eve, Vercel's agent framework.",
   "icon": "./icon.svg",
@@ -44,7 +44,7 @@
 
   // The model runs through Vercel AI Gateway on the person's own Vercel account
   // by default; setting OPENROUTER_API_KEY routes model calls through OpenRouter
-  // instead, to OPENROUTER_MODEL or the Auto Router.
+  // instead, to OPENROUTER_MODEL or the fixed default.
   "vars": {
     "OPENROUTER_API_KEY": {
       "type": "secret",
@@ -58,11 +58,11 @@
     "OPENROUTER_MODEL": {
       "type": "string",
       "title": "OpenRouter model",
-      "description": "Optional. The OpenRouter model to use with your OpenRouter API key. Empty means openrouter/auto, which picks a model for each request.",
+      "description": "Optional. Defaults to openai/gpt-5-mini when you use an OpenRouter API key. Choose a model that supports tool calling.",
       "required": false,
       "advanced": true,
       "link": "https://openrouter.ai/models",
-      "placeholder": "openrouter/auto",
+      "placeholder": "openai/gpt-5-mini",
     },
   },
 
